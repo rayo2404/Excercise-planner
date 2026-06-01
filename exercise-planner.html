@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exercise Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080808;
+    --dark: #111111;
+    --card: #161616;
+    --border: #222222;
+    --accent: #C8FF00;
+    --accent2: #FF3D3D;
+    --text: #E8E8E8;
+    --muted: #555555;
+    --white: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BACKGROUND GRID */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(200,255,0,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,255,0,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 24px 32px 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 16px;
+  }
+
+  .logo {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+  }
+
+  .logo-main {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    letter-spacing: 4px;
+    color: var(--white);
+    line-height: 0.9;
+  }
+
+  .logo-main span {
+    color: var(--accent);
+  }
+
+  .logo-sub {
+    font-size: 10px;
+    letter-spacing: 6px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .header-time {
+    text-align: right;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+
+  #clock {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    color: var(--accent);
+    display: block;
+    letter-spacing: 3px;
+  }
+
+  /* NOTIFICATION BANNER */
+  #notif-banner {
+    display: none;
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--accent);
+    color: var(--black);
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 12px 24px;
+    border-radius: 2px;
+    z-index: 9999;
+    letter-spacing: 1px;
+    box-shadow: 0 0 30px rgba(200,255,0,0.5);
+    animation: slideDown 0.3s ease;
+    text-align: center;
+    max-width: 90vw;
+  }
+
+  @keyframes slideDown {
+    from { top: -60px; opacity: 0; }
+    to { top: 16px; opacity: 1; }
+  }
+
+  /* NAV TABS */
+  .nav-tabs {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    padding: 0 32px;
+    border-bottom: 1px solid var(--border);
+    gap: 0;
+  }
+
+  .tab-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 16px 24px;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.2s;
+  }
+
+  .tab-btn::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform 0.2s;
+  }
+
+  .tab-btn.active {
+    color: var(--accent);
+  }
+
+  .tab-btn.active::after {
+    transform: scaleX(1);
+  }
+
+  .tab-btn:hover { color: var(--text); }
+
+  /* PANELS */
+  .panel {
+    display: none;
+    position: relative;
+    z-index: 10;
+    padding: 32px;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .panel.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 4px;
+    color: var(--white);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .accent-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* FORM */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  input, select {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    padding: 12px 16px;
+    border-radius: 2px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(200,255,0,0.1);
+  }
+
+  select option { background: var(--card); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--black);
+    border: none;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 3px;
+    padding: 14px 32px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: transform 0.1s, box-shadow 0.2s;
+    width: 100%;
+  }
+
+  .btn-primary:hover {
+    box-shadow: 0 0 20px rgba(200,255,0,0.4);
+    transform: translateY(-1px);
+  }
+
+  .btn-primary:active { transform: translateY(0); }
+
+  /* EXERCISE CARD LIST */
+  .exercise-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ex-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    padding: 16px 20px;
+    border-radius: 2px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 16px;
+    transition: border-color 0.2s, background 0.2s;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .ex-card.done {
+    border-left-color: var(--muted);
+    opacity: 0.6;
+  }
+
+  .ex-card.done .ex-name {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  .ex-name {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--white);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  .ex-meta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .ex-tag {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .ex-tag span {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .ex-time-tag {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .ex-time-tag.now {
+    color: var(--accent2);
+  }
+
+  .ex-time-tag.now span { color: var(--accent2); }
+
+  .ex-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .btn-done {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 18px;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn-done:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 10px rgba(200,255,0,0.2);
+  }
+
+  .btn-done.checked {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--black);
+  }
+
+  .btn-delete {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn-delete:hover {
+    border-color: var(--accent2);
+    color: var(--accent2);
+  }
+
+  /* TODAY PANEL */
+  .today-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .progress-bar-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    height: 4px;
+    border-radius: 2px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+
+  #progress-bar {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    box-shadow: 0 0 8px rgba(200,255,0,0.6);
+    width: 0%;
+  }
+
+  .progress-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 2px;
+    border: 1px dashed var(--border);
+    border-radius: 2px;
+  }
+
+  .empty-state .empty-icon {
+    font-size: 40px;
+    margin-bottom: 16px;
+    opacity: 0.4;
+  }
+
+  /* STATS PANEL */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .stat-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 20px;
+    border-radius: 2px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    color: var(--accent);
+    line-height: 1;
+    display: block;
+    letter-spacing: 2px;
+  }
+
+  .stat-label {
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 4px;
+    display: block;
+  }
+
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .history-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--muted);
+    padding: 14px 20px;
+    border-radius: 2px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .history-name {
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .history-meta {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .history-date {
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-align: right;
+    font-style: italic;
+  }
+
+  .btn-clear {
+    background: none;
+    border: 1px solid var(--accent2);
+    color: var(--accent2);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+
+  .btn-clear:hover {
+    background: var(--accent2);
+    color: var(--black);
+  }
+
+  /* NOTIF PERMISSION */
+  .notif-hint {
+    background: rgba(200,255,0,0.05);
+    border: 1px solid rgba(200,255,0,0.2);
+    padding: 12px 16px;
+    border-radius: 2px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--accent);
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .btn-notif {
+    background: var(--accent);
+    color: var(--black);
+    border: none;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 6px 12px;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+
+  /* DAYS OF WEEK */
+  .days-select {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .day-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 6px 10px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.15s;
+    text-transform: uppercase;
+  }
+
+  .day-btn.selected {
+    background: rgba(200,255,0,0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    header { padding: 16px; flex-direction: column; align-items: flex-start; gap: 8px; }
+    .logo-main { font-size: 36px; }
+    .panel { padding: 20px 16px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: 1fr; }
+    .nav-tabs { padding: 0 8px; }
+    .tab-btn { padding: 12px 12px; font-size: 9px; letter-spacing: 2px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="notif-banner"></div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-main">EXERCISE<span>.</span>PLANNER</div>
+    <div class="logo-sub">Track &bull; Plan &bull; Conquer</div>
+  </div>
+  <div class="header-time">
+    <span id="clock">00:00:00</span>
+    <span id="date-display"></span>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav class="nav-tabs">
+  <button class="tab-btn active" onclick="switchTab('add')">+ AÑADIR</button>
+  <button class="tab-btn" onclick="switchTab('today')">HOY</button>
+  <button class="tab-btn" onclick="switchTab('stats')">HISTORIAL</button>
+</nav>
+
+<!-- PANEL: AÑADIR -->
+<div class="panel active" id="panel-add">
+  <div class="section-title"><span class="accent-dot"></span> NUEVO EJERCICIO</div>
+
+  <div id="notif-hint-box" class="notif-hint">
+    🔔 Activa las notificaciones para recibir avisos de tus ejercicios
+    <button class="btn-notif" onclick="requestNotifPermission()">ACTIVAR</button>
+  </div>
+
+  <div class="form-grid">
+    <div class="form-group full">
+      <label>Nombre del ejercicio</label>
+      <input type="text" id="ex-name" placeholder="Ej: Sentadillas, Plancha...">
+    </div>
+    <div class="form-group">
+      <label>Nº de series</label>
+      <input type="number" id="ex-series" min="1" max="20" placeholder="3">
+    </div>
+    <div class="form-group">
+      <label>Segundos por serie</label>
+      <input type="number" id="ex-seconds" min="1" max="3600" placeholder="30">
+    </div>
+    <div class="form-group">
+      <label>Hora de inicio</label>
+      <input type="time" id="ex-time">
+    </div>
+    <div class="form-group">
+      <label>Días de la semana</label>
+      <div class="days-select" id="days-select">
+        <button class="day-btn" data-day="1" onclick="toggleDay(this)">LUN</button>
+        <button class="day-btn" data-day="2" onclick="toggleDay(this)">MAR</button>
+        <button class="day-btn" data-day="3" onclick="toggleDay(this)">MIÉ</button>
+        <button class="day-btn" data-day="4" onclick="toggleDay(this)">JUE</button>
+        <button class="day-btn" data-day="5" onclick="toggleDay(this)">VIE</button>
+        <button class="day-btn" data-day="6" onclick="toggleDay(this)">SÁB</button>
+        <button class="day-btn" data-day="0" onclick="toggleDay(this)">DOM</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Notas (opcional)</label>
+      <input type="text" id="ex-notes" placeholder="Ej: con mancuernas 5kg">
+    </div>
+  </div>
+
+  <button class="btn-primary" onclick="addExercise()">GUARDAR EJERCICIO</button>
+
+  <br><br>
+  <div class="section-title"><span class="accent-dot"></span> TODOS LOS EJERCICIOS</div>
+  <div class="exercise-list" id="all-exercises-list">
+    <div class="empty-state">
+      <div class="empty-icon">🏋️</div>
+      <div>Sin ejercicios todavía.<br>Añade el primero arriba.</div>
+    </div>
+  </div>
+</div>
+
+<!-- PANEL: HOY -->
+<div class="panel" id="panel-today">
+  <div class="today-header">
+    <div class="section-title" style="margin-bottom:0"><span class="accent-dot"></span> EJERCICIOS DE HOY</div>
+  </div>
+  <div class="progress-label">PROGRESO DEL DÍA</div>
+  <div class="progress-bar-wrap"><div id="progress-bar"></div></div>
+  <div class="exercise-list" id="today-list">
+    <div class="empty-state">
+      <div class="empty-icon">📅</div>
+      <div>No hay ejercicios<br>programados para hoy.</div>
+    </div>
+  </div>
+</div>
+
+<!-- PANEL: HISTORIAL -->
+<div class="panel" id="panel-stats">
+  <div class="section-title"><span class="accent-dot"></span> HISTORIAL</div>
+  <div class="stats-grid">
+    <div class="stat-box">
+      <span class="stat-num" id="stat-total">0</span>
+      <span class="stat-label">Completados</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num" id="stat-series">0</span>
+      <span class="stat-label">Series totales</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num" id="stat-time">0</span>
+      <span class="stat-label">Minutos activo</span>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+    <div style="font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase">Registro</div>
+    <button class="btn-clear" onclick="clearHistory()">LIMPIAR TODO</button>
+  </div>
+  <div class="history-list" id="history-list">
+    <div class="empty-state">
+      <div class="empty-icon">📊</div>
+      <div>Aún no has completado<br>ningún ejercicio.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // STATE
+  let exercises = JSON.parse(localStorage.getItem('ep_exercises') || '[]');
+  let history = JSON.parse(localStorage.getItem('ep_history') || '[]');
+  let todayDone = JSON.parse(localStorage.getItem('ep_today_done') || '{}');
+  let selectedDays = [];
+  let notifTimers = [];
+
+  const DAYS_ES = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const DAYS_LONG = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+
+  // CLOCK
+  function updateClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2,'0');
+    const m = String(now.getMinutes()).padStart(2,'0');
+    const s = String(now.getSeconds()).padStart(2,'0');
+    document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+    document.getElementById('date-display').textContent =
+      DAYS_LONG[now.getDay()] + ' ' + now.toLocaleDateString('es-ES');
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // TABS
+  function switchTab(name) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    event.target.classList.add('active');
+    if (name === 'today') renderToday();
+    if (name === 'stats') renderStats();
+    if (name === 'add') renderAllExercises();
+  }
+
+  // DAYS TOGGLE
+  function toggleDay(btn) {
+    const day = parseInt(btn.dataset.day);
+    if (selectedDays.includes(day)) {
+      selectedDays = selectedDays.filter(d => d !== day);
+      btn.classList.remove('selected');
+    } else {
+      selectedDays.push(day);
+      btn.classList.add('selected');
+    }
+  }
+
+  // NOTIFICATIONS
+  function requestNotifPermission() {
+    if ('Notification' in window) {
+      Notification.requestPermission().then(p => {
+        if (p === 'granted') {
+          document.getElementById('notif-hint-box').style.display = 'none';
+          showBanner('🔔 Notificaciones activadas');
+        }
+      });
+    }
+  }
+
+  function showBanner(msg) {
+    const b = document.getElementById('notif-banner');
+    b.textContent = msg;
+    b.style.display = 'block';
+    setTimeout(() => { b.style.display = 'none'; }, 4000);
+  }
+
+  function scheduleNotifications(ex) {
+    if (!ex.time || !ex.days || ex.days.length === 0) return;
+    const [h, m] = ex.time.split(':').map(Number);
+
+    notifTimers.forEach(t => clearTimeout(t));
+
+    function checkAndNotify() {
+      const now = new Date();
+      const todayDay = now.getDay();
+      if (!ex.days.includes(todayDay)) return;
+
+      const target = new Date();
+      target.setHours(h, m, 0, 0);
+      const diff = target - now;
+
+      if (diff > 0 && diff < 60000) {
+        const t = setTimeout(() => {
+          triggerNotification(ex);
+        }, diff);
+        notifTimers.push(t);
+      }
+    }
+    checkAndNotify();
+    setInterval(checkAndNotify, 30000);
+  }
+
+  function triggerNotification(ex) {
+    showBanner(`💪 ¡ES HORA! ${ex.name.toUpperCase()} — ${ex.series} series × ${ex.seconds}s`);
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification('Exercise Planner', {
+        body: `¡Es hora de: ${ex.name}!\n${ex.series} series × ${ex.seconds} segundos`,
+        icon: '💪'
+      });
+    }
+  }
+
+  // CHECK NOTIF STATUS
+  function checkNotifStatus() {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      document.getElementById('notif-hint-box').style.display = 'none';
+    }
+  }
+
+  // ADD EXERCISE
+  function addExercise() {
+    const name = document.getElementById('ex-name').value.trim();
+    const series = parseInt(document.getElementById('ex-series').value);
+    const seconds = parseInt(document.getElementById('ex-seconds').value);
+    const time = document.getElementById('ex-time').value;
+    const notes = document.getElementById('ex-notes').value.trim();
+
+    if (!name) { showBanner('⚠️ Escribe el nombre del ejercicio'); return; }
+    if (!series || series < 1) { showBanner('⚠️ Indica el número de series'); return; }
+    if (!seconds || seconds < 1) { showBanner('⚠️ Indica los segundos por serie'); return; }
+
+    const ex = {
+      id: Date.now(),
+      name, series, seconds, time, notes,
+      days: [...selectedDays],
+      createdAt: new Date().toISOString()
+    };
+
+    exercises.push(ex);
+    saveExercises();
+    scheduleNotifications(ex);
+
+    // Reset form
+    document.getElementById('ex-name').value = '';
+    document.getElementById('ex-series').value = '';
+    document.getElementById('ex-seconds').value = '';
+    document.getElementById('ex-time').value = '';
+    document.getElementById('ex-notes').value = '';
+    selectedDays = [];
+    document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('selected'));
+
+    renderAllExercises();
+    showBanner(`✅ "${name}" guardado`);
+  }
+
+  // SAVE
+  function saveExercises() {
+    localStorage.setItem('ep_exercises', JSON.stringify(exercises));
+  }
+
+  function saveHistory() {
+    localStorage.setItem('ep_history', JSON.stringify(history));
+  }
+
+  function saveTodayDone() {
+    localStorage.setItem('ep_today_done', JSON.stringify(todayDone));
+  }
+
+  // DELETE EXERCISE
+  function deleteExercise(id) {
+    exercises = exercises.filter(e => e.id !== id);
+    saveExercises();
+    renderAllExercises();
+    renderToday();
+  }
+
+  // FORMAT TIME
+  function formatTime(t) {
+    if (!t) return '—';
+    const [h, m] = t.split(':');
+    return `${h}:${m}`;
+  }
+
+  function formatDays(days) {
+    if (!days || days.length === 0) return 'Sin días';
+    if (days.length === 7) return 'Todos los días';
+    return days.sort().map(d => DAYS_ES[d]).join(', ');
+  }
+
+  function isToday(ex) {
+    const today = new Date().getDay();
+    if (!ex.days || ex.days.length === 0) return false;
+    return ex.days.includes(today);
+  }
+
+  // TODAY KEY
+  function getTodayKey() {
+    const now = new Date();
+    return `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+  }
+
+  // RENDER ALL EXERCISES
+  function renderAllExercises() {
+    const list = document.getElementById('all-exercises-list');
+    if (exercises.length === 0) {
+      list.innerHTML = `<div class="empty-state"><div class="empty-icon">🏋️</div><div>Sin ejercicios todavía.<br>Añade el primero arriba.</div></div>`;
+      return;
+    }
+    list.innerHTML = exercises.map(ex => `
+      <div class="ex-card" id="card-${ex.id}">
+        <div>
+          <div class="ex-name">${ex.name}</div>
+          <div class="ex-meta">
+            <span class="ex-tag"><span>${ex.series}</span> series</span>
+            <span class="ex-tag"><span>${ex.seconds}s</span> / serie</span>
+            <span class="ex-tag">🕐 <span>${formatTime(ex.time)}</span></span>
+            <span class="ex-tag">📅 ${formatDays(ex.days)}</span>
+            ${ex.notes ? `<span class="ex-tag">📝 ${ex.notes}</span>` : ''}
+          </div>
+        </div>
+        <div class="ex-actions">
+          <button class="btn-delete" onclick="deleteExercise(${ex.id})" title="Eliminar">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // RENDER TODAY
+  function renderToday() {
+    const todayExs = exercises.filter(isToday);
+    const list = document.getElementById('today-list');
+    const todayKey = getTodayKey();
+
+    if (!todayDone[todayKey]) todayDone[todayKey] = [];
+
+    if (todayExs.length === 0) {
+      list.innerHTML = `<div class="empty-state"><div class="empty-icon">📅</div><div>No hay ejercicios<br>programados para hoy.</div></div>`;
+      document.getElementById('progress-bar').style.width = '0%';
+      return;
+    }
+
+    const doneIds = todayDone[todayKey];
+    const doneCount = todayExs.filter(e => doneIds.includes(e.id)).length;
+    const pct = Math.round((doneCount / todayExs.length) * 100);
+    document.getElementById('progress-bar').style.width = pct + '%';
+
+    const now = new Date();
+    const nowMins = now.getHours() * 60 + now.getMinutes();
+
+    list.innerHTML = todayExs.map(ex => {
+      const done = doneIds.includes(ex.id);
+      let timeLabel = '';
+      let isNow = false;
+      if (ex.time) {
+        const [h, m] = ex.time.split(':').map(Number);
+        const exMins = h * 60 + m;
+        const diff = exMins - nowMins;
+        if (diff > 0 && diff <= 10) { timeLabel = `en ${diff} min`; isNow = true; }
+        else if (diff <= 0 && diff > -30) { timeLabel = '¡AHORA!'; isNow = true; }
+        else { timeLabel = formatTime(ex.time); }
+      }
+
+      return `
+        <div class="ex-card ${done ? 'done' : ''}" id="today-card-${ex.id}">
+          <div>
+            <div class="ex-name">${ex.name}</div>
+            <div class="ex-meta">
+              <span class="ex-tag"><span>${ex.series}</span> series × <span>${ex.seconds}s</span></span>
+              ${timeLabel ? `<span class="ex-time-tag ${isNow ? 'now' : ''}">🕐 <span>${timeLabel}</span></span>` : ''}
+              ${ex.notes ? `<span class="ex-tag">📝 ${ex.notes}</span>` : ''}
+            </div>
+          </div>
+          <div class="ex-actions">
+            <button class="btn-done ${done ? 'checked' : ''}" onclick="toggleDone(${ex.id})" title="${done ? 'Desmarcar' : 'Marcar hecho'}">
+              ${done ? '✓' : '○'}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // TOGGLE DONE
+  function toggleDone(id) {
+    const todayKey = getTodayKey();
+    if (!todayDone[todayKey]) todayDone[todayKey] = [];
+
+    const doneIds = todayDone[todayKey];
+    const ex = exercises.find(e => e.id === id);
+
+    if (doneIds.includes(id)) {
+      todayDone[todayKey] = doneIds.filter(d => d !== id);
+      // Remove from history (today's entry)
+      history = history.filter(h => !(h.exId === id && h.date === todayKey));
+    } else {
+      doneIds.push(id);
+      if (ex) {
+        history.push({
+          id: Date.now(),
+          exId: ex.id,
+          name: ex.name,
+          series: ex.series,
+          seconds: ex.seconds,
+          date: todayKey,
+          completedAt: new Date().toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit'}),
+          completedFull: new Date().toLocaleDateString('es-ES', {weekday:'short', day:'numeric', month:'short'})
+        });
+        showBanner(`💪 "${ex.name}" completado. ¡Buen trabajo!`);
+      }
+    }
+
+    saveTodayDone();
+    saveHistory();
+    renderToday();
+  }
+
+  // RENDER STATS
+  function renderStats() {
+    document.getElementById('stat-total').textContent = history.length;
+    const totalSeries = history.reduce((acc, h) => acc + (h.series || 0), 0);
+    const totalSecs = history.reduce((acc, h) => acc + (h.series || 0) * (h.seconds || 0), 0);
+    document.getElementById('stat-series').textContent = totalSeries;
+    document.getElementById('stat-time').textContent = Math.round(totalSecs / 60);
+
+    const hList = document.getElementById('history-list');
+    if (history.length === 0) {
+      hList.innerHTML = `<div class="empty-state"><div class="empty-icon">📊</div><div>Aún no has completado<br>ningún ejercicio.</div></div>`;
+      return;
+    }
+
+    const sorted = [...history].reverse();
+    hList.innerHTML = sorted.map(h => `
+      <div class="history-card">
+        <div>
+          <div class="history-name">${h.name}</div>
+          <div class="history-meta">${h.series} series × ${h.seconds}s = ${Math.round(h.series * h.seconds / 60 * 10) / 10} min</div>
+        </div>
+        <div class="history-date">${h.completedFull}<br>${h.completedAt}</div>
+      </div>
+    `).join('');
+  }
+
+  // CLEAR HISTORY
+  function clearHistory() {
+    if (confirm('¿Borrar todo el historial?')) {
+      history = [];
+      saveHistory();
+      renderStats();
+    }
+  }
+
+  // RESET TODAY DONE DAILY
+  function checkDayReset() {
+    const todayKey = getTodayKey();
+    const keys = Object.keys(todayDone);
+    keys.forEach(k => {
+      if (k !== todayKey) delete todayDone[k];
+    });
+    saveTodayDone();
+  }
+
+  // INIT
+  checkNotifStatus();
+  checkDayReset();
+  renderAllExercises();
+  exercises.forEach(scheduleNotifications);
+
+  // CHECK EVERY MINUTE FOR NOTIFICATIONS
+  setInterval(() => {
+    const now = new Date();
+    if (now.getSeconds() === 0) {
+      exercises.forEach(ex => {
+        if (!ex.time) return;
+        const [h, m] = ex.time.split(':').map(Number);
+        if (now.getHours() === h && now.getMinutes() === m && ex.days.includes(now.getDay())) {
+          triggerNotification(ex);
+          renderToday();
+        }
+      });
+    }
+  }, 1000);
+</script>
+</body>
+</html>
